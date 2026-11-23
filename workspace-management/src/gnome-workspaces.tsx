@@ -6,11 +6,10 @@ import {
 	List,
 	showToast,
 	Toast,
-	getFrontmostApplication,
 	environment,
 } from "@vicinae/api";
 import { useEffect, useState } from "react";
-import { addWorkspace, deleteWorkspace, getCurrentWorkspace, getWorkspaces, goToWorkspace, Workspace, removeWorkspace } from "./utils";
+import { addWorkspace, deleteWorkspace, getCurrentWorkspace, getWorkspaces, goToWorkspace, Workspace, removeWorkspace } from "./utils-gnome";
 
 
 export default function SimpleList() {

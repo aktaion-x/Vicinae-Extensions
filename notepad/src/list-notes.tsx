@@ -142,7 +142,7 @@ export default function ListNotes() {
           title={note.name}
           detail={
             <List.Item.Detail
-              markdown={preview?.path === note.path ? `> **${preview.content}**` : undefined}
+              markdown={preview?.path === note.path ? `<font size="4" face="Bitter"><i>${preview.content}</i></font>` : undefined}
             />
           }
           actions={

@@ -1,0 +1,47 @@
+[V] 2026-11-23T06:32:54 info  - browser-link: skipped unwritable manifest /home/aktaion/.config/chromium/NativeMessagingHosts/com.vicinae.vicinae.json
+[V] 2026-11-23T06:32:54 info  - Activated clipboard server "data-control"
+[V] 2026-11-23T06:32:54 info  - Started extension manager /run/user/1000/vicinae/extension-manager.js with /home/aktaion/.nvm/versions/node/v20.20.2/bin/node
+[V] 2026-11-23T06:32:54 info  - Starting clipboard server "data-control"
+[V] 2026-11-23T06:32:54 info  - Clipboard server "data-control" started successfully.
+[V] 2026-11-23T06:32:54 info  - Started "Numen" calculator backend
+[V] 2026-11-23T06:32:54 info  - AI provider "groq" now targets "https://api.groq.com/openai/v1"
+[V] 2026-11-23T06:32:54 info  - [GET] QUrl("https://api.groq.com/openai/v1/models")
+[V] 2026-11-23T06:32:54 warn  - Failed to parse script at /home/aktaion/.local/share/vicinae/scripts/get-icon-path Invalid schema version, expected 1
+[V] 2026-11-23T06:32:54 warn  - Failed to parse script at /home/aktaion/.local/share/vicinae/scripts/get-icon-path.dep Invalid schema version, expected 1
+[V] 2026-11-23T06:32:54 warn  - Failed to parse script at /home/aktaion/.local/share/vicinae/scripts/get-icon-path Invalid schema version, expected 1
+[V] 2026-11-23T06:32:54 warn  - Failed to parse script at /home/aktaion/.local/share/vicinae/scripts/get-icon-path.dep Invalid schema version, expected 1
+[V] 2026-11-23T06:32:54 info  - Vicinae server successfully started. Call "vicinae toggle" to toggle the window
+[V] 2026-11-23T06:32:54 info  - Received new clipboard selection with 2 offers (password= false )
+[V] 2026-11-23T06:32:54 info  - "text/html" (size="1.44 KB")
+[V] 2026-11-23T06:32:54 info  - "text/plain;charset=utf-8" (size="40 bytes")
+[I] 2026-11-23T06:32:54 info  - Keyboard
+[I] 2026-11-23T06:32:54 info  - ready: /dev/input/event10 (fd=7)
+[I] 2026-11-23T06:32:54 info  - Keyboard ready: /dev/input/event14 (fd=8)
+[I] 2026-11-23T06:32:54 info  - Keyboard ready: /dev/input/event0 (fd=9)
+[I] 2026-11-23T06:32:54 info  - Keyboard ready: /dev/input/event23 (fd=10)
+[I] 2026-11-23T06:32:54 info  - Keyboard ready: /dev/input/event25 (fd=11)
+[I] 2026-11-23T06:32:54 info  - Keyboard ready: /dev/input/event26 (fd=12)
+[I] 2026-11-23T06:32:54 info  - Keyboard ready: /dev/input/event27 (fd=13)
+[I] 2026-11-23T06:32:54 info  - Pointer ready: /dev/input/event12 (fd=14)
+[I] 2026-11-23T06:32:54 info  - Pointer ready: /dev/input/event11 (fd=15)
+[V] 2026-11-23T06:32:54 info  - A similar clipboard selection is already indexed: moving it on top of the history
+[I] 2026-11-23T06:32:54 info  - Pointer ready: /dev/input/event6 (fd=16)
+[I] 2026-11-23T06:32:54 info  - Pointer ready: /dev/input/event22 (fd=17)
+[I] 2026-11-23T06:32:54 info  - Pointer ready: /dev/input/event26 (fd=18)
+[I] 2026-11-23T06:32:54 info  - Created new snippet with trigger /mred
+[I] 2026-11-23T06:32:54 info  - Created new snippet with trigger /myellow
+[I] 2026-11-23T06:32:54 info  - Created new snippet with trigger /mblue
+[I] 2026-11-23T06:32:54 info  - Created new snippet with trigger /mgreen
+[I] 2026-11-23T06:32:54 info  - Created new snippet with trigger /mwhite
+[I] 2026-11-23T06:32:54 info  - Created new snippet with trigger /time
+[I] 2026-11-23T06:32:54 info  - Created new snippet with trigger /whoami
+[I] 2026-11-23T06:32:54 info  - Created new snippet with trigger !m
+[F] 2026-11-23T06:32:54 info  - Watching  722  directories
+[I] 2026-11-23T06:32:56 info  - CREATE ev: /dev/input/event24
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+[E] 2026-11-23T06:33:04 info  - Loaded extension word-suggestion:check-word
+[E] 2026-11-23T06:33:04 info  - Started extension word-suggestion:check-word

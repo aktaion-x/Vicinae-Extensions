@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
-  "name": "gnome-workspace",
-  "title": "Gnome Workspace",
-  "description": "manage gnome workspaces",
+  "name": "workspace-management",
+  "title": "Workspace Management",
+  "description": "manage linux workspaces",
   "categories": [],
   "license": "MIT",
   "author": "Aktaion",
@@ -11,8 +11,8 @@
   "icon": "extension_icon.png",
   "commands": [
     {
-      "name": "manage-workspaces",
-      "title": "Manage Workspaces",
+      "name": "gnome-workspaces",
+      "title": "Gnome Workspaces",
       "description": "Manage gnome workspaces",
       "mode": "view"
     },

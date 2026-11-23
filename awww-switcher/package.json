@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
+  "name": "awww-switcher",
+  "title": "Awww Switcher",
+  "description": "Switch your wallpaper with awww and call a color gen to update color pallets while you are at it",
+  "categories": [],
+  "license": "MIT",
+  "author": "Aktaion",
+  "contributors": [],
+  "pastContributors": [],
+  "icon": "extension_icon.png",
+  "commands": [
+    {
+      "name": "random-wallpaper",
+      "title": "Random Wallpaper",
+      "description": "Switch wallpapers using awww",
+      "mode": "no-view"
+    },
+    {
+      "name": "wallpaper-grid",
+      "title": "Wallpaper Grid",
+      "description": "View wallpapers as a grid",
+      "mode": "view"
+    },
+    {
+      "name": "wallpaper-form",
+      "title": "Wallpaper Form",
+      "description": "View wallpapers as a grid",
+      "mode": "view"
+    }
+  ],
+  "preferences": [],
+  "scripts": {
+    "build": "vici build",
+    "dev": "vici develop",
+    "format": "biome format --write src",
+    "lint": "vici lint"
+  },
+  "dependencies": {
+    "@vicinae/api": "^0.30.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "@biomejs/biome": "2.3.2"
+  }
+}
