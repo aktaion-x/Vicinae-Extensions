@@ -15,6 +15,7 @@ interface ZshHistoryEntry {
 	raw: string;
 	timestamp?: string;
 	duration?: number;
+	use: number;
 }
 
 export default function SimpleList() {
@@ -30,7 +31,7 @@ export default function SimpleList() {
 			const zshHistory = await readFile(`${process.env.HOME}/.zsh_history`, 'utf-8');
 			// const zshHistory = await readFile(`/tmp/test_zsh_history`, 'utf-8');
 			const data = readZshHistory(zshHistory);
-			setOriginalCommands(data.reverse());
+			setOriginalCommands(data);
 		})()
 	}, []);
 
@@ -44,6 +45,10 @@ export default function SimpleList() {
 		if (!search.trim()) {
 			setDisplayedCommands(extendedCommands ? originalCommands : originalCommands.slice(0, DEFAULT_LIMIT));
 		};
+
+		if (search.startsWith(':')) {
+			console.log('multiline');
+		}
 
 		// Escape special regex characters
 		const escapedSearch = search.replace(
@@ -75,17 +80,18 @@ export default function SimpleList() {
 				{displayedCommands.map((c) => (
 					<List.Item
 						key={c.id}
-						detail={<List.Item.Detail markdown={c.command} />}
+						detail={<List.Item.Detail markdown={`<font face="JetBrainsMono Nerd Font">${c.command}</font>`} />}
 						accessories={c.command.includes('\n') ? [
 							{ tag: { value: 'Multiline', color: Color.Magenta } },
 						] : []}
-						title={` ${c.command.split('\n').join('')}`}
+						title={`${c.command.split('\n').join('')}`}
+						subtitle={`${c.use} use(s)`}
 						actions={
 							<ActionPanel>
 								<Action.Paste title="Paste command" content={c.raw} />
 								<Action.CopyToClipboard title="Copy to clipboard" content={c.raw} />
 								<Action icon={Icon.Markdown} shortcut={{ key: 'e', modifiers: ['ctrl'] }} title={`${isShowingDetails ? 'Hide' : 'Show'} Details`} onAction={() => setIsShowingDetails((self) => !self)} />
-								<Action icon={Icon.Terminal} shortcut={{ key: 'a', modifiers: ['ctrl'] }} title={`${extendedCommands ? 'Hide' : 'Show'} Extended commands`} onAction={() => setExtendedCommands((self) => !self)} />
+								<Action icon={Icon.Terminal} shortcut={{ key: 'f', modifiers: ['ctrl'] }} title={`${extendedCommands ? 'Hide' : 'Show'} Extended commands`} onAction={() => setExtendedCommands((self) => !self)} />
 							</ActionPanel>
 						}
 					/>
@@ -95,27 +101,34 @@ export default function SimpleList() {
 	);
 }
 
-function readZshHistory(content: string) {
+function readZshHistory(content: string): ZshHistoryEntry[] {
 	const regex = /^: (\d+):(\d+);/gm;
-
 	const matches = [...content.matchAll(regex)];
 
-	return matches.map((match, index) => {
-		const start = match.index! + match[0].length;
+	const entries = new Map<string, ZshHistoryEntry>();
 
+	matches.forEach((match, index) => {
+		const start = match.index! + match[0].length;
 		const end =
 			index + 1 < matches.length
 				? matches[index + 1].index!
 				: content.length;
 
-		return {
-			id: index,
+		const raw = content.slice(start, end).replace(/\n$/, "");
+
+		const existing = entries.get(raw);
+
+		entries.set(raw, {
+			id: existing?.id ?? index,
 			timestamp: formatTimestamp(Number(match[1])),
 			duration: Number(match[2]),
-			command: `${content.slice(start, end).replace(/\n$/, "")}`,
-			raw: `${content.slice(start, end).replace(/\n$/, "")}`,
-		};
+			command: raw,
+			raw,
+			use: (existing?.use ?? 0) + 1,
+		});
 	});
+
+	return [...entries.values()].reverse();
 }
 
 function formatTimestamp(timestamp: number): string {
