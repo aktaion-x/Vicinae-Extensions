@@ -24,6 +24,7 @@ export default function SimpleList() {
 	const [isLoading, setIsLoading] = useState(true);
 	const [isShowingDetails, setIsShowingDetails] = useState(false);
 	const [extendedCommands, setExtendedCommands] = useState(false);
+	const [isShowingTime, setIsShowingTime] = useState(false);
 	const DEFAULT_LIMIT = 200;
 
 	useEffect(() => {
@@ -81,15 +82,16 @@ export default function SimpleList() {
 					<List.Item
 						key={c.id}
 						detail={<List.Item.Detail markdown={`<font face="JetBrainsMono Nerd Font">${c.command}</font>`} />}
-						accessories={c.command.includes('\n') ? [
-							{ tag: { value: 'Multiline', color: Color.Magenta } },
-						] : []}
+						accessories={[
+							{ tag: c.command.includes('\n') ? { value: 'Multiline', color: Color.Magenta } : undefined }, { tag: isShowingTime ? { value: c.timestamp, color: Color.Green } : undefined }
+						]}
 						title={`${c.command.split('\n').join('')}`}
 						subtitle={`${c.use} use(s)`}
 						actions={
 							<ActionPanel>
 								<Action.Paste title="Paste command" content={c.raw} />
-								<Action.CopyToClipboard title="Copy to clipboard" content={c.raw} />
+								<Action.CopyToClipboard shortcut={{ key: 'c', modifiers: ['ctrl', 'shift'] }} title="Copy to clipboard" content={c.raw} />
+								<Action icon={Icon.Clock} shortcut={{ key: 't', modifiers: ['ctrl'] }} title={`${isShowingTime ? 'Hide' : 'Show'} Time`} onAction={() => setIsShowingTime((self) => !self)} />
 								<Action icon={Icon.Markdown} shortcut={{ key: 'e', modifiers: ['ctrl'] }} title={`${isShowingDetails ? 'Hide' : 'Show'} Details`} onAction={() => setIsShowingDetails((self) => !self)} />
 								<Action icon={Icon.Terminal} shortcut={{ key: 'f', modifiers: ['ctrl'] }} title={`${extendedCommands ? 'Hide' : 'Show'} Extended commands`} onAction={() => setExtendedCommands((self) => !self)} />
 							</ActionPanel>
@@ -120,7 +122,7 @@ function readZshHistory(content: string): ZshHistoryEntry[] {
 
 		entries.set(raw, {
 			id: existing?.id ?? index,
-			timestamp: formatTimestamp(Number(match[1])),
+			timestamp: timeAgo(Number(match[1])),
 			duration: Number(match[2]),
 			command: raw,
 			raw,
@@ -132,8 +134,41 @@ function readZshHistory(content: string): ZshHistoryEntry[] {
 }
 
 function formatTimestamp(timestamp: number): string {
+	console.log(timestamp);
+
+	return timestamp.toString();
 	const date = new Date(timestamp * 1000);
 	const pad = (n: number) => String(n).padStart(2, "0");
 
-	return `${pad(date.getHours())}:${pad(date.getMinutes())} · ${pad(date.getDate())}-${pad(date.getMonth() + 1)}`;
+	// return `${pad(date.getHours())}:${pad(date.getMinutes())} · ${pad(date.getDate())}-${pad(date.getMonth() + 1)}`;
 }
+
+function timeAgo(timestamp: number): string {
+	const seconds = Math.floor(Date.now() / 1000 - timestamp);
+
+	if (seconds < 60) {
+		return "just now";
+	}
+
+	const intervals: [number, string][] = [
+		[31536000, "y"],
+		[2592000, "mo"],
+		[604800, "w"],
+		[86400, "d"],
+		[3600, "h"],
+		[60, "m"],
+		[1, "s"]
+	];
+
+	for (const [interval, label] of intervals) {
+		const count = Math.floor(seconds / interval);
+
+		if (count >= 1) {
+			return `${count}${label}${count > 1 ? "" : ""} ago`;
+		}
+	}
+
+	return "just now";
+}
+
+console.log(timeAgo(1795666827));
