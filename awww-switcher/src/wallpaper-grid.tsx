@@ -23,7 +23,7 @@ export default function WallpaperGrid() {
   useEffect(() => {
     (async () => {
       try {
-        const path: string | undefined = await LocalStorage.getItem('wallpapers-path');
+        const path: string | undefined = await LocalStorage.getItem('path');
         const column: string | undefined = await LocalStorage.getItem('column');
         setDir(path ? path : defaultPath);
         setGridColumns((self) => column ? column : self);
@@ -79,7 +79,7 @@ export default function WallpaperGrid() {
                     showToast({ title: 'Failure', message: `error: ${error}`, style: Toast.Style.Failure })
                   }
                 }} />
-                <Action shortcut={{key:'o', modifiers: ['ctrl']}} title="set a new wallpaper path" onAction={() => push(<WallpaperForm />)} />
+                <Action shortcut={{ key: 'o', modifiers: ['ctrl'] }} title="set a new wallpaper path" onAction={() => push(<WallpaperForm />)} />
               </ActionPanel>
             } />
           )

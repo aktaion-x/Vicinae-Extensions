@@ -1,4 +1,4 @@
-import { getSelectedText } from "@vicinae/api";
+import { getSelectedText, showHUD } from "@vicinae/api";
 import { writeNote } from "./write-note";
 
 
@@ -6,11 +6,12 @@ import { writeNote } from "./write-note";
 export default async function Command() {
 	try {
 		const selectedText = await getSelectedText();
-		console.log(selectedText);
+		console.log({ selectedText });
 		if (!selectedText) {
 			return;
 		}
 		await writeNote(`Quick Note - ${new Date().toISOString().slice(0, 19).replace("T", "-")}`, selectedText)
+		showHUD('Note have been taken')
 	} catch (error) {
 		console.error(error)
 	}

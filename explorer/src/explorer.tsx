@@ -65,7 +65,7 @@ export default function Files({ dirPath, showingDetail }: ParameterType) {
     <List
       isShowingDetail={isShowingDetail}
       isLoading={isLoading}
-      navigationTitle={currentDirectory}
+      navigationTitle={currentDirectory.replace(os.homedir(), '~')}
       searchBarAccessory={
         <List.Dropdown
           tooltip="Filter"

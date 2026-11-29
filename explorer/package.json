@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
   "name": "explorer",
-  "title": "Local",
+  "title": "Files",
   "description": "Explore linux files",
   "categories": [],
   "license": "MIT",
@@ -12,13 +12,7 @@
   "commands": [
     {
       "name": "explorer",
-      "title": "File Explorer |",
-      "description": "Explore linux files",
-      "mode": "view"
-    },
-    {
-      "name": "test",
-      "title": "Test Explorer |",
+      "title": "Explorer",
       "description": "Explore linux files",
       "mode": "view"
     }

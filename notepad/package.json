@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
   "name": "note-taking",
-  "title": "Local",
+  "title": "Notes",
   "description": "Take note and save them to your local pc",
   "categories": [],
   "license": "MIT",
@@ -10,22 +10,21 @@
   "pastContributors": [],
   "icon": "extension_icon.png",
   "commands": [
-   
     {
       "name": "list-notes",
-      "title": "List Notes |",
+      "title": "List",
       "description": "My command does this and that",
       "mode": "view"
     },
     {
       "name": "create-note",
-      "title": "Create Notes |",
+      "title": "Create",
       "description": "My command does this and that",
       "mode": "view"
     },
     {
       "name": "take-note",
-      "title": "Take Notes |",
+      "title": "Take",
       "description": "My command does this and that",
       "mode": "no-view"
     }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Action, getSelectedText, ActionPanel, List, Detail, Icon } from "@vicinae/api";
+import { Action, getSelectedText, ActionPanel, List, Detail, Icon, showToast, Toast } from "@vicinae/api";
 import { define, initializeWordnet, WordDefinition } from "./word-definition";
 import { suggestCorrections } from "./word-suggestion";
 import { spawn } from 'node:child_process';
@@ -41,16 +41,15 @@ export default function ViewTranslate() {
       try {
         console.log('run');
 
-
         const suggestions = await suggestCorrections(word, isDeepSearch);
         const definitionList = await getDefinitions(suggestions);
-        console.log({ definitionList });
 
         setWordList(suggestions);
         setDefinitions(definitionList);
-        clearSelection();
+        // clearSelection();
       } catch (error) {
         console.error("Spellcheck failed:", error);
+        showToast({ title: `${error}`, style: Toast.Style.Failure })
         setWordList([]);
       } finally {
         setIsLoading(false)
@@ -110,6 +109,8 @@ export default function ViewTranslate() {
 async function clearSelection(): Promise<void> {
   return new Promise<void>((resolve, reject) => {
     const proc = spawn('xclip', ['-selection', 'primary']);
+    console.log({ proc });
+
 
     proc.on('error', (error: Error) => {
       reject(error);

@@ -43,32 +43,47 @@ export default function SimpleList() {
 
 	function searchCommands(search: string) {
 		setIsLoading(true);
+
 		if (!search.trim()) {
-			setDisplayedCommands(extendedCommands ? originalCommands : originalCommands.slice(0, DEFAULT_LIMIT));
-		};
+			setDisplayedCommands(
+				extendedCommands
+					? originalCommands
+					: originalCommands.slice(0, DEFAULT_LIMIT)
+			);
+			setIsLoading(false);
+			return;
+		}
 
 		if (search.startsWith(':')) {
 			console.log('multiline');
 		}
 
+		// Split search into individual terms
+		const searchTerms = search.trim().toLowerCase().split(/\s+/);
+
 		// Escape special regex characters
-		const escapedSearch = search.replace(
-			/[.*+?^${}()|[\]\\]/g,
-			"\\$&"
+		const escapedTerms = searchTerms.map(term =>
+			term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 		);
 
-		const regex = new RegExp(`(${escapedSearch})`, "gi");
+		// Match any search term for highlighting
+		const regex = new RegExp(`(${escapedTerms.join('|')})`, "gi");
 
 		const filteredCommands = originalCommands
-			.filter(entry => entry.command.toLowerCase().includes(search.toLowerCase()))
+			.filter(entry => {
+				const command = entry.command.toLowerCase();
+
+				// Every search term must exist in the command
+				return searchTerms.every(term => command.includes(term));
+			})
 			.map(entry => ({
 				...entry,
 				command: entry.command.replace(regex, "<b><u>$1</u></b>")
 			}));
+
 		setDisplayedCommands(filteredCommands);
 		setIsLoading(false);
 	}
-
 	return (
 		<List
 			isShowingDetail={isShowingDetails}

@@ -1,4 +1,4 @@
-
+import { LocalStorage, Wallpaper } from "@vicinae/api/dist";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readdir } from "node:fs/promises";
@@ -13,24 +13,41 @@ interface WallpaperOptions {
   resize?: "crop" | "fit" | "stretch" | "no";
   monitor?: string;
 }
+interface WallpaperHistory {
+  path: string;
+  items: string[]
+}
 const extensions = [".jpg", ".jpeg", ".png", ".webp"];
 
 
-export async function getRandomWallpaper(dir: string) {
+export async function getRandomWallpaper(path: string, items: string[]) {
 
-  const images = await getAllWallpapers(dir);
+  const images = await getAllWallpapers(path);
 
   if (images.length === 0) {
     throw new Error("No wallpapers found!");
   }
 
   // Pick random image
-  const randomImage =
-    images[Math.floor(Math.random() * images.length)];
+  let randomImage = images[Math.floor(Math.random() * images.length)];
 
-  const imagePath = join(dir, randomImage);
+  if (items.length === images.length) {
+    items = [];
+    console.log('All images have been used\n-----------------------------');
+  }
 
-  return imagePath
+  while (true) {
+    if (items.includes(randomImage)) {
+      randomImage = images[Math.floor(Math.random() * images.length)];
+    } else {
+      items.push(randomImage);
+      break;
+    }
+  }
+
+  const wallpaper = join(path, randomImage);
+
+  return { wallpaper, items }
 }
 
 export async function setWallpaper(image: string, options: WallpaperOptions = {}) {

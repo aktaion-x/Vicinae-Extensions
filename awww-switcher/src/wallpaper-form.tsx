@@ -20,7 +20,7 @@ export default function WallpaperForm() {
   useEffect(() => {
     (async () => {
       try {
-        const path: string | undefined = await LocalStorage.getItem('wallpapers-path');
+        const path: string | undefined = await LocalStorage.getItem('path');
         setDir(path ? path : defaultPath);
       } catch (error) {
         console.error(error);
@@ -53,7 +53,7 @@ export default function WallpaperForm() {
         value={[dir]}
         onChange={async (value) => {
           try {
-            await LocalStorage.setItem('wallpapers-path', value[0]);
+            await LocalStorage.setItem('path', value[0]);
             setDir(value[0]);
             showToast({ title: 'Success', message: `directroy path is valid`, style: Toast.Style.Success })
           } catch (error) {
