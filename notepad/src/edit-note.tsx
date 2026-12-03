@@ -1,45 +1,39 @@
-import { Action, ActionPanel, useNavigation, Form, showToast, Toast } from "@vicinae/api";
+import { Action, ActionPanel, useNavigation, Form, showToast, Toast, launchCommand, LaunchType } from "@vicinae/api";
 import ListNotes from "./list-notes";
 import { useEffect, useState } from "react";
-import { readFile } from "node:fs/promises";
-import { writeNote } from "./write-note";
-import path from "node:path";
+import { readNote, writeNote } from "./write-note";
 
-type parameterType = {
-	notePath: string
-}
+export default function EditNote({ path }: { path: string }) {
 
-export default function EditNote({ notePath }: parameterType) {
-	const { push } = useNavigation();
+	const { pop } = useNavigation();
 	const [isLoading, setIsLoading] = useState(true)
-	const [title, setTitle] = useState<string>("");
-	const [note, setNote] = useState<string>("");
+	const [note, setNote] = useState<Note>();
 
 	useEffect(() => {
-		async function load() {
+		(async () => {
 			try {
-				setIsLoading(true);
-				const content = await readFile(notePath, "utf8");
-				setTitle(path.basename(notePath))
+				const content = await readNote(path);
 				setNote(content)
 			} catch (error) {
-				console.error(error);
+				showToast({ title: 'Error', message: String(error), style: Toast.Style.Failure })
 			} finally {
 				setIsLoading(false);
 			}
-		} load();
-	}, [notePath])
+		})()
+	}, [])
 
 
-	const submitHandler = async ({ note, title }: any) => {
+
+	const submitHandler = async ({ note }: any) => {
 		try {
 			if (!note) {
 				await showToast({ title: 'Note is empty', style: Toast.Style.Failure })
 				return;
 			}
-			await writeNote(title, note, notePath);
+			await writeNote(note, path);
 			await showToast({ title: 'Note is saved', style: Toast.Style.Success })
-			push(<ListNotes />);
+			await launchCommand({ name: 'list-notes', type: LaunchType.UserInitiated })
+			// pop()
 		} catch (error) {
 			console.error('error:', error)
 		}
@@ -58,16 +52,10 @@ export default function EditNote({ notePath }: parameterType) {
 				</ActionPanel>
 			}
 		>
-			<Form.TextField
-				id="title"
-				title="Title"
-				defaultValue={title}
-				placeholder="Note Title..."
-			/>
 			<Form.TextArea
 				id="note"
 				title="Note"
-				defaultValue={note}
+				defaultValue={note?.content}
 				placeholder="Write your note in Markdown..."
 			/>
 		</Form>

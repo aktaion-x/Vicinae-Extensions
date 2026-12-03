@@ -1,46 +1,62 @@
-import { Action, useNavigation, ActionPanel, Detail, Color, Icon } from "@vicinae/api";
+import { Action, useNavigation, ActionPanel, Detail, Color, Icon, showToast, Toast, Alert, confirmAlert, trash, getPreferenceValues } from "@vicinae/api";
 import { useEffect, useState } from "react";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import EditNote from "./edit-note";
+import { readNote } from "./write-note";
 import ListNotes from "./list-notes";
 
 
-type parameterType = {
-	path: string;
-	name: string;
-};
-
-export default function ViewNote({ path: filePath }: parameterType) {
-	const [note, setNote] = useState<string>("");
+export default function ViewNote({ path }: { path: string }) {
+	const { checkOnDelete } = getPreferenceValues<Preferences>();
+	const [note, setNote] = useState<Note>();
 	const { push } = useNavigation()
 
-
 	useEffect(() => {
-		async function load() {
+		(async () => {
 			try {
-				const content = await readFile(filePath, "utf8");
+				const content = await readNote(path);
 				setNote(content)
 			} catch (error) {
-				console.error(error);
+				showToast({ title: 'Error', message: String(error), style: Toast.Style.Failure })
 			}
-		} load();
-	}, [path])
+		})()
+	}, [])
 
 
 	return (
 		<Detail
-			navigationTitle={path.basename(filePath)}
+			navigationTitle={note?.path}
 			markdown={
-				note === null
+				note?.content === null
 					? "## Loading…\n\nPlease wait."
-					: `<font size="5" face="Bitter"><i>${note}</i></font>`
+					: `<font size="5" face="Bitter"><i>${note?.content}</i></font>`
 			}
 			actions={
 				<ActionPanel>
-					<Action icon={{ source: Icon.EditShape }} title="Edit" onAction={() => (push(<EditNote notePath={filePath} />))} />
-					<Action.Trash icon={{ source: Icon.DeleteDocument, tintColor: Color.Red }} style={Action.Style.Destructive} title="Delete Note" paths={[filePath]} onTrash={() => (push(<ListNotes />))} />
+					<Action icon={{ source: Icon.EditShape }} title="Edit" onAction={() => (push(<EditNote path={path} />))} />
+					<Action shortcut={{ modifiers: ['ctrl'], key: 'delete' }} icon={{ source: Icon.DeleteDocument, tintColor: Color.Red }} style={Action.Style.Destructive} title="Delete Note" onAction={async () => {
+						try {
+							if (checkOnDelete) {
+								const confirmed = await confirmAlert({
+									title: "Delete?",
+									message: "This cannot be undone.",
+									primaryAction: {
+										title: "Delete",
+										style: Alert.ActionStyle.Destructive,
+									},
+								});
+								if (confirmed) {
+									await trash(path);
+									push(<ListNotes />)
+								}
+							} else {
+								await trash(path);
+								push(<ListNotes />)
 
+							}
+						} catch (error) {
+							showToast({ title: 'Error', message: String(error), style: Toast.Style.Failure })
+						}
+					}} />
 				</ActionPanel>
 			}
 		/>

@@ -1,6 +1,7 @@
 import {
   Action,
   ActionPanel,
+  getPreferenceValues,
   Grid,
   List,
   LocalStorage,
@@ -9,13 +10,12 @@ import {
   useNavigation
 } from "@vicinae/api";
 import { useEffect, useState } from "react";
-import { setWallpaper, getAllWallpapers } from "./utils/wallpaper";
-import { join } from "node:path";
+import { setWallpaper, getAllWallpapers, validateStorage } from "./utils/wallpaper";
 import WallpaperForm from "./wallpaper-form";
 
 export default function WallpaperGrid() {
-  const [dir, setDir] = useState<string>('')
-  const defaultPath = '/home/aktaion/Pictures'
+  const [dirs, setDirs] = useState<string[]>()
+  const preferences = getPreferenceValues()
   const { push } = useNavigation();
   const [gridColumns, setGridColumns] = useState('3')
   const [wallpapers, setWallpapers] = useState<string[]>([])
@@ -23,12 +23,12 @@ export default function WallpaperGrid() {
   useEffect(() => {
     (async () => {
       try {
-        const path: string | undefined = await LocalStorage.getItem('path');
-        const column: string | undefined = await LocalStorage.getItem('column');
-        setDir(path ? path : defaultPath);
-        setGridColumns((self) => column ? column : self);
-        const data = await getAllWallpapers(path ? path : defaultPath);
-        setWallpapers(data);
+        const data: string | undefined = await LocalStorage.getItem('storage');
+        const storage = validateStorage(data);
+        setDirs(storage.paths);
+        setGridColumns(String(storage.columns));
+        const wallpaper = await getAllWallpapers(storage.paths);
+        setWallpapers(wallpaper);
       } catch (error) {
         console.error(error)
       } finally {
@@ -48,7 +48,10 @@ export default function WallpaperGrid() {
           tooltip="Grid"
           value={gridColumns}
           onChange={async (value) => {
-            await LocalStorage.setItem('column', value);
+            const data: string | undefined = await LocalStorage.getItem('storage');
+            const storage = validateStorage(data);
+            storage.columns = Number(value)
+            await LocalStorage.setItem('storage', JSON.stringify(storage));
             setGridColumns(value);
           }}
         >
@@ -65,16 +68,15 @@ export default function WallpaperGrid() {
         </ActionPanel>
       }
     >
-      <Grid.Section title={`Directory: ${dir}`}>
-        {wallpapers.map(w => {
-          const wallaper = join(dir, w);
+      <Grid.Section title={`Directory: ${dirs}`}>
+        {wallpapers.map(wallpaper => {
           return (
-            <Grid.Item content={wallaper} key={wallaper} actions={
+            <Grid.Item content={wallpaper} key={wallpaper} actions={
               <ActionPanel>
                 <Action title="set as a wallpaper" onAction={async () => {
                   try {
-                    await setWallpaper(wallaper)
-                    showToast({ title: 'Success', message: `image ${w} have been set as a wallpaper`, style: Toast.Style.Success })
+                    await setWallpaper(wallpaper, preferences)
+                    showToast({ title: 'Success', message: `image ${wallpaper} have been set as a wallpaper`, style: Toast.Style.Success })
                   } catch (error) {
                     showToast({ title: 'Failure', message: `error: ${error}`, style: Toast.Style.Failure })
                   }

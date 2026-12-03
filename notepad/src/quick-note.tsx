@@ -3,14 +3,13 @@ import { writeNote } from "./write-note";
 
 
 
-export default async function Command() {
+export default async function QuickNote() {
 	try {
 		const selectedText = await getSelectedText();
-		console.log({ selectedText });
 		if (!selectedText) {
 			return;
 		}
-		await writeNote(`Quick Note - ${new Date().toISOString().slice(0, 19).replace("T", "-")}`, selectedText)
+		await writeNote(selectedText);
 		showHUD('Note have been taken')
 	} catch (error) {
 		console.error(error)

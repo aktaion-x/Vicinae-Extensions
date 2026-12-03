@@ -4,92 +4,93 @@ import {
 	Color,
 	Icon,
 	List,
+	LocalStorage,
+	Alert,
+	confirmAlert,
+	Image,
+	showToast
 } from "@vicinae/api";
 import { readFile } from 'node:fs/promises'
 import { useEffect, useState } from "react";
+import { readZshHistory, searchCommands, timeAgo } from "./utils";
 
-
-interface ZshHistoryEntry {
-	id: number;
-	command: string;
-	raw: string;
-	timestamp?: string;
-	duration?: number;
-	use: number;
-}
 
 export default function SimpleList() {
 	const [originalCommands, setOriginalCommands] = useState<ZshHistoryEntry[]>([]);
+	const [favoriteCommands, setFavoriteCommands] = useState<ZshHistoryEntry[]>([])
 	const [displayedCommands, setDisplayedCommands] = useState<ZshHistoryEntry[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [isShowingDetails, setIsShowingDetails] = useState(false);
-	const [extendedCommands, setExtendedCommands] = useState(false);
+	const [isExtended, setIsExtended] = useState(false);
 	const [isShowingTime, setIsShowingTime] = useState(false);
-	const DEFAULT_LIMIT = 200;
+	const [filter, setFilter] = useState<string>("all");
+	const [refresh, setRefresh] = useState(false);
 
 	useEffect(() => {
+
 		(async () => {
-			const zshHistory = await readFile(`${process.env.HOME}/.zsh_history`, 'utf-8');
-			// const zshHistory = await readFile(`/tmp/test_zsh_history`, 'utf-8');
-			const data = readZshHistory(zshHistory);
-			setOriginalCommands(data);
+			const text = await readFile(`${process.env.HOME}/.zsh_history`, 'utf-8');
+			const favoriteStorage = await LocalStorage.getItem('favorite');
+			const favoriteCommands = favoriteStorage ? JSON.parse(String(favoriteStorage)) : [];
+			console.log({ favoriteCommands });
+
+			const zshCommands = readZshHistory(text, favoriteCommands);
+
+			setFavoriteCommands(favoriteCommands);
+			setOriginalCommands(zshCommands);
 		})()
+
 	}, []);
 
 	useEffect(() => {
-		setDisplayedCommands(extendedCommands ? originalCommands : originalCommands.slice(0, DEFAULT_LIMIT));
-		setIsLoading(false);
-	}, [originalCommands, extendedCommands])
-
-	function searchCommands(search: string) {
-		setIsLoading(true);
-
-		if (!search.trim()) {
-			setDisplayedCommands(
-				extendedCommands
-					? originalCommands
-					: originalCommands.slice(0, DEFAULT_LIMIT)
-			);
-			setIsLoading(false);
-			return;
+		if (filter === 'favorite') {
+			setDisplayedCommands(favoriteCommands);
+		} else {
+			setDisplayedCommands(isExtended ? originalCommands : originalCommands.slice(0, 200));
 		}
 
-		if (search.startsWith(':')) {
-			console.log('multiline');
-		}
-
-		// Split search into individual terms
-		const searchTerms = search.trim().toLowerCase().split(/\s+/);
-
-		// Escape special regex characters
-		const escapedTerms = searchTerms.map(term =>
-			term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-		);
-
-		// Match any search term for highlighting
-		const regex = new RegExp(`(${escapedTerms.join('|')})`, "gi");
-
-		const filteredCommands = originalCommands
-			.filter(entry => {
-				const command = entry.command.toLowerCase();
-
-				// Every search term must exist in the command
-				return searchTerms.every(term => command.includes(term));
-			})
-			.map(entry => ({
-				...entry,
-				command: entry.command.replace(regex, "<b><u>$1</u></b>")
-			}));
-
-		setDisplayedCommands(filteredCommands);
 		setIsLoading(false);
+
+	}, [originalCommands, isExtended, filter, refresh])
+
+
+
+	async function favoriteStorage(id: number, modify: boolean) {
+		const storage = await LocalStorage.getItem('favorite');
+		const favoriteCommands: ZshHistoryEntry[] = storage ? JSON.parse(String(storage)) : [];
+		const originalCommand = originalCommands.filter(oc => oc.id === id)[0]
+
+		if (modify) {
+			originalCommand.favorite = true;
+			favoriteCommands.push(originalCommand)
+			await LocalStorage.setItem('favorite', JSON.stringify(favoriteCommands));
+			showToast({ title: 'Add', message: 'Command added to favorite' })
+		} else {
+			originalCommand.favorite = false;
+			await LocalStorage.setItem('favorite', JSON.stringify(favoriteCommands.filter(c => c.raw !== originalCommand.raw)));
+			showToast({ title: 'Removed', message: 'Command removed from favorite' })
+		}
+		setRefresh(self => !self)
 	}
+
+
 	return (
 		<List
 			isShowingDetail={isShowingDetails}
-			onSearchTextChange={(value) => searchCommands(value)}
+			onSearchTextChange={(value) => {
+				setIsLoading(true);
+				const commands = searchCommands(value, filter === 'favorite' ? favoriteCommands : originalCommands);
+				setDisplayedCommands(commands);
+				setIsLoading(false);
+			}}
 			searchBarPlaceholder="Search commands..."
 			navigationTitle={`Search ${displayedCommands.length} entries`}
+			searchBarAccessory={
+				<List.Dropdown tooltip="Select Category" value={filter} onChange={setFilter}>
+					<List.Dropdown.Item title="All" value="all" />
+					<List.Dropdown.Item title="Favorite" value="favorite" />
+				</List.Dropdown>
+			}
 			isLoading={isLoading}
 		>
 			<List.Section title="Zsh History">
@@ -101,14 +102,30 @@ export default function SimpleList() {
 							{ tag: c.command.includes('\n') ? { value: 'Multiline', color: Color.Magenta } : undefined }, { tag: isShowingTime ? { value: c.timestamp, color: Color.Green } : undefined }
 						]}
 						title={`${c.command.split('\n').join('')}`}
+						icon={c.favorite ? { source: Icon.Star, tintColor: Color.Yellow } : undefined}
 						subtitle={`${c.use} use(s)`}
 						actions={
 							<ActionPanel>
 								<Action.Paste title="Paste command" content={c.raw} />
 								<Action.CopyToClipboard shortcut={{ key: 'c', modifiers: ['ctrl', 'shift'] }} title="Copy to clipboard" content={c.raw} />
+								<Action icon={Icon.Star} shortcut={{ key: 'd', modifiers: ['ctrl'] }} title={`${c.favorite ? 'Remove' : 'Add'} favorite`} onAction={async () => favoriteStorage(c.id, !c.favorite)} />
 								<Action icon={Icon.Clock} shortcut={{ key: 't', modifiers: ['ctrl'] }} title={`${isShowingTime ? 'Hide' : 'Show'} Time`} onAction={() => setIsShowingTime((self) => !self)} />
 								<Action icon={Icon.Markdown} shortcut={{ key: 'e', modifiers: ['ctrl'] }} title={`${isShowingDetails ? 'Hide' : 'Show'} Details`} onAction={() => setIsShowingDetails((self) => !self)} />
-								<Action icon={Icon.Terminal} shortcut={{ key: 'f', modifiers: ['ctrl'] }} title={`${extendedCommands ? 'Hide' : 'Show'} Extended commands`} onAction={() => setExtendedCommands((self) => !self)} />
+								<Action icon={Icon.Terminal} shortcut={{ key: 'f', modifiers: ['ctrl'] }} title={`${isExtended ? 'Hide' : 'Show'} Extended commands`} onAction={() => setIsExtended((self) => !self)} />
+								<Action icon={Icon.Trash} shortcut={{ key: 'delete', modifiers: ['ctrl', 'shift'] }} title={`Clear favorite`} style="destructive" onAction={async () => {
+									const confirmed = await confirmAlert({
+										title: "Delete?",
+										message: "This cannot be undone.",
+										primaryAction: {
+											title: "Delete",
+											style: Alert.ActionStyle.Destructive,
+										},
+									});
+									if (confirmed) {
+										// await LocalStorage.removeItem('favorite');
+										setRefresh(self => !self)
+									}
+								}} />
 							</ActionPanel>
 						}
 					/>
@@ -118,72 +135,3 @@ export default function SimpleList() {
 	);
 }
 
-function readZshHistory(content: string): ZshHistoryEntry[] {
-	const regex = /^: (\d+):(\d+);/gm;
-	const matches = [...content.matchAll(regex)];
-
-	const entries = new Map<string, ZshHistoryEntry>();
-
-	matches.forEach((match, index) => {
-		const start = match.index! + match[0].length;
-		const end =
-			index + 1 < matches.length
-				? matches[index + 1].index!
-				: content.length;
-
-		const raw = content.slice(start, end).replace(/\n$/, "");
-
-		const existing = entries.get(raw);
-
-		entries.set(raw, {
-			id: existing?.id ?? index,
-			timestamp: timeAgo(Number(match[1])),
-			duration: Number(match[2]),
-			command: raw,
-			raw,
-			use: (existing?.use ?? 0) + 1,
-		});
-	});
-
-	return [...entries.values()].reverse();
-}
-
-function formatTimestamp(timestamp: number): string {
-	console.log(timestamp);
-
-	return timestamp.toString();
-	const date = new Date(timestamp * 1000);
-	const pad = (n: number) => String(n).padStart(2, "0");
-
-	// return `${pad(date.getHours())}:${pad(date.getMinutes())} · ${pad(date.getDate())}-${pad(date.getMonth() + 1)}`;
-}
-
-function timeAgo(timestamp: number): string {
-	const seconds = Math.floor(Date.now() / 1000 - timestamp);
-
-	if (seconds < 60) {
-		return "just now";
-	}
-
-	const intervals: [number, string][] = [
-		[31536000, "y"],
-		[2592000, "mo"],
-		[604800, "w"],
-		[86400, "d"],
-		[3600, "h"],
-		[60, "m"],
-		[1, "s"]
-	];
-
-	for (const [interval, label] of intervals) {
-		const count = Math.floor(seconds / interval);
-
-		if (count >= 1) {
-			return `${count}${label}${count > 1 ? "" : ""} ago`;
-		}
-	}
-
-	return "just now";
-}
-
-console.log(timeAgo(1795666827));

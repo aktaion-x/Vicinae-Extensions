@@ -1,46 +1,270 @@
 {
-  "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
-  "name": "awww-switcher",
-  "title": "Awww Switcher",
-  "description": "Switch your wallpaper with awww and call a color gen to update color pallets while you are at it",
-  "categories": [],
-  "license": "MIT",
-  "author": "Aktaion",
-  "contributors": [],
-  "pastContributors": [],
-  "icon": "extension_icon.png",
-  "commands": [
-    {
-      "name": "random-wallpaper",
-      "title": "Random Wallpaper",
-      "description": "Switch wallpapers using awww",
-      "mode": "no-view"
+    "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
+    "name": "awww-switcher",
+    "title": "Awww Switcher",
+    "description": "Switch your wallpaper with awww and call a color gen to update color pallets while you are at it",
+    "categories": [],
+    "license": "MIT",
+    "author": "Aktaion",
+    "contributors": [],
+    "pastContributors": [],
+    "icon": "extension_icon.png",
+    "commands": [
+        {
+            "name": "random-wallpaper",
+            "title": "Random Wallpaper",
+            "description": "Switch wallpapers using awww",
+            "mode": "no-view"
+        },
+        {
+            "name": "wallpaper-grid",
+            "title": "Wallpaper Grid",
+            "description": "View wallpapers as a grid",
+            "mode": "view"
+        },
+        {
+            "name": "wallpaper-form",
+            "title": "Wallpaper Form",
+            "description": "View wallpapers as a grid",
+            "mode": "view"
+        }
+    ],
+    "preferences": [
+        {
+            "name": "useDefault",
+            "title": "Use default configuration",
+            "description": "Use default configuration",
+            "type": "checkbox",
+            "label": "useDefault",
+            "required": false,
+            "default": true
+        },
+        {
+            "name": "transition",
+            "type": "dropdown",
+            "title": "Transition Type",
+            "description": "Wallpaper transition effect",
+            "required": false,
+            "default": "fade",
+            "data": [
+                {
+                    "title": "None",
+                    "value": "none"
+                },
+                {
+                    "title": "Simple",
+                    "value": "simple"
+                },
+                {
+                    "title": "Fade",
+                    "value": "fade"
+                },
+                {
+                    "title": "Left",
+                    "value": "left"
+                },
+                {
+                    "title": "Right",
+                    "value": "right"
+                },
+                {
+                    "title": "Top",
+                    "value": "top"
+                },
+                {
+                    "title": "Bottom",
+                    "value": "bottom"
+                },
+                {
+                    "title": "Wipe",
+                    "value": "wipe"
+                },
+                {
+                    "title": "Wave",
+                    "value": "wave"
+                },
+                {
+                    "title": "Grow",
+                    "value": "grow"
+                },
+                {
+                    "title": "Center",
+                    "value": "center"
+                },
+                {
+                    "title": "Any",
+                    "value": "any"
+                },
+                {
+                    "title": "Outer",
+                    "value": "outer"
+                },
+                {
+                    "title": "Random",
+                    "value": "random"
+                }
+            ]
+        },
+        {
+            "name": "duration",
+            "type": "dropdown",
+            "title": "Transition Duration",
+            "description": "Duration of wallpaper transitions in seconds",
+            "required": false,
+            "default": "1.5",
+            "data": [
+                {
+                    "title": "0.1 seconds",
+                    "value": "0.1"
+                },
+                {
+                    "title": "0.2 seconds",
+                    "value": "0.2"
+                },
+                {
+                    "title": "0.5 seconds",
+                    "value": "0.5"
+                },
+                {
+                    "title": "1 second",
+                    "value": "1"
+                },
+                {
+                    "title": "1.5 seconds",
+                    "value": "1.5"
+                },
+                {
+                    "title": "2 seconds",
+                    "value": "2"
+                },
+                {
+                    "title": "3 seconds",
+                    "value": "3"
+                },
+                {
+                    "title": "5 seconds",
+                    "value": "5"
+                },
+                {
+                    "title": "10 seconds",
+                    "value": "10"
+                }
+            ]
+        },
+        {
+            "name": "fps",
+            "type": "dropdown",
+            "title": "Transition FPS",
+            "description": "Frames per second during transitions",
+            "required": false,
+            "default": "60",
+            "data": [
+                {
+                    "title": "1 FPS",
+                    "value": "1"
+                },
+                {
+                    "title": "30 FPS",
+                    "value": "30"
+                },
+                {
+                    "title": "60 FPS",
+                    "value": "60"
+                },
+                {
+                    "title": "120 FPS",
+                    "value": "120"
+                }
+            ]
+        },
+        {
+            "name": "resize",
+            "type": "dropdown",
+            "title": "Resize Mode",
+            "default": "crop",
+            "description": "How wallpapers are resized to fit the screen",
+            "required": false,
+            "data": [
+                {
+                    "title": "Crop",
+                    "value": "crop"
+                },
+                {
+                    "title": "Fit",
+                    "value": "fit"
+                },
+                {
+                    "title": "Stretch",
+                    "value": "stretch"
+                },
+                {
+                    "title": "No Resize",
+                    "value": "no"
+                }
+            ]
+        },
+        {
+            "name": "step",
+            "type": "dropdown",
+            "title": "Transition Step",
+            "description": "Transition speed step (0–255)",
+            "required": false,
+            "default": "75",
+            "data": [
+                {
+                    "title": "0",
+                    "value": "0"
+                },
+                {
+                    "title": "1",
+                    "value": "1"
+                },
+                {
+                    "title": "2",
+                    "value": "2"
+                },
+                {
+                    "title": "5",
+                    "value": "5"
+                },
+                {
+                    "title": "10",
+                    "value": "10"
+                },
+                {
+                    "title": "20",
+                    "value": "20"
+                },
+                {
+                    "title": "30",
+                    "value": "30"
+                },
+                {
+                    "title": "45",
+                    "value": "45"
+                },
+                {
+                    "title": "60",
+                    "value": "60"
+                },
+                {
+                    "title": "75",
+                    "value": "75"
+                }
+            ]
+        }
+    ],
+    "scripts": {
+        "build": "vici build",
+        "dev": "vici develop",
+        "format": "biome format --write src",
+        "lint": "vici lint"
     },
-    {
-      "name": "wallpaper-grid",
-      "title": "Wallpaper Grid",
-      "description": "View wallpapers as a grid",
-      "mode": "view"
+    "dependencies": {
+        "@vicinae/api": "^0.30.1"
     },
-    {
-      "name": "wallpaper-form",
-      "title": "Wallpaper Form",
-      "description": "View wallpapers as a grid",
-      "mode": "view"
+    "devDependencies": {
+        "typescript": "^5.9.2",
+        "@biomejs/biome": "2.3.2"
     }
-  ],
-  "preferences": [],
-  "scripts": {
-    "build": "vici build",
-    "dev": "vici develop",
-    "format": "biome format --write src",
-    "lint": "vici lint"
-  },
-  "dependencies": {
-    "@vicinae/api": "^0.30.1"
-  },
-  "devDependencies": {
-    "typescript": "^5.9.2",
-    "@biomejs/biome": "2.3.2"
-  }
 }

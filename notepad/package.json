@@ -23,8 +23,8 @@
       "mode": "view"
     },
     {
-      "name": "take-note",
-      "title": "Take",
+      "name": "quick-note",
+      "title": "Quick Note",
       "description": "My command does this and that",
       "mode": "no-view"
     }
@@ -36,6 +36,15 @@
       "description": "Directory containing your notes",
       "type": "directory",
       "required": true
+    },
+    {
+      "name": "checkOnDelete",
+      "title": "Check before delete",
+      "description": "Check on note deletion",
+      "type": "checkbox",
+      "label": "checkOnDelete",
+      "required": false,
+      "default": true
     }
   ],
   "scripts": {

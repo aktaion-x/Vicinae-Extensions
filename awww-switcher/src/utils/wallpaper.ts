@@ -1,4 +1,3 @@
-import { LocalStorage, Wallpaper } from "@vicinae/api/dist";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readdir } from "node:fs/promises";
@@ -6,23 +5,12 @@ import { join } from "node:path";
 
 const execFileAsync = promisify(execFile);
 
-interface WallpaperOptions {
-  transition?: string;
-  duration?: number;
-  fps?: number;
-  resize?: "crop" | "fit" | "stretch" | "no";
-  monitor?: string;
-}
-interface WallpaperHistory {
-  path: string;
-  items: string[]
-}
 const extensions = [".jpg", ".jpeg", ".png", ".webp"];
 
 
-export async function getRandomWallpaper(path: string, items: string[]) {
+export async function getRandomWallpaper(paths: string[], used: string[]) {
 
-  const images = await getAllWallpapers(path);
+  const images = await getAllWallpapers(paths);
 
   if (images.length === 0) {
     throw new Error("No wallpapers found!");
@@ -31,23 +19,20 @@ export async function getRandomWallpaper(path: string, items: string[]) {
   // Pick random image
   let randomImage = images[Math.floor(Math.random() * images.length)];
 
-  if (items.length === images.length) {
-    items = [];
-    console.log('All images have been used\n-----------------------------');
+  if (used.length === images.length) {
+    used = [used[used.length - 1]];
   }
 
   while (true) {
-    if (items.includes(randomImage)) {
+    if (used.includes(randomImage)) {
       randomImage = images[Math.floor(Math.random() * images.length)];
     } else {
-      items.push(randomImage);
+      used.push(randomImage);
       break;
     }
   }
 
-  const wallpaper = join(path, randomImage);
-
-  return { wallpaper, items }
+  return { wallpaper: randomImage, used }
 }
 
 export async function setWallpaper(image: string, options: WallpaperOptions = {}) {
@@ -56,14 +41,16 @@ export async function setWallpaper(image: string, options: WallpaperOptions = {}
     duration = 1,
     fps = 60,
     resize = "crop",
+    // step = 10,
     monitor
-  } = options;
+  } = !options.useDefault ? options : {};
 
   const args = [
     "img",
     "--transition-type", transition,
     "--transition-duration", String(duration),
     "--transition-fps", String(fps),
+    // "--transition-step", String(step),
     "--resize", resize
   ];
 
@@ -82,17 +69,80 @@ export async function setWallpaper(image: string, options: WallpaperOptions = {}
   }
 }
 
+export async function getAllWallpapers(dirs: string[]) {
+  const seen = new Set<string>();
 
-export async function getAllWallpapers(dir: string) {
-  // output filename.ext
-  const files = await readdir(dir);
+  const array = await Promise.all(
+    dirs.map(async dir => {
+      const data = await readdir(dir);
 
-  // Filter image files
-  const images = files.filter(file =>
-    extensions.includes(
-      file.substring(file.lastIndexOf(".")).toLowerCase()
-    )
+      return data
+        .filter(file =>
+          extensions.includes(
+            file.substring(file.lastIndexOf(".")).toLowerCase()
+          )
+        )
+        .filter(file => {
+          if (seen.has(file)) return false;
+
+          seen.add(file);
+          return true;
+        })
+        .map(file => `${dir}/${file}`);
+    })
   );
 
-  return images;
+  return array.flat();
+}
+
+export function createStorage(paths: string[], columns?: number): WallpaperStorage {
+  return {
+    paths: paths,
+    id: crypto.randomUUID(),
+    columns: columns || 3,
+    used: []
+  }
+}
+
+
+export function validateStorage(data: unknown): WallpaperStorage {
+  let obj: Record<string, unknown> = {};
+
+  if (typeof data === "string") {
+    try {
+      const parsed: unknown = JSON.parse(data);
+
+      if (
+        typeof parsed === "object" &&
+        parsed !== null &&
+        !Array.isArray(parsed)
+      ) {
+        obj = parsed as Record<string, unknown>;
+      }
+    } catch {
+      return {
+        paths: ["/home/aktaion/Pictures"],
+        id: crypto.randomUUID(),
+        columns: 3,
+        used: []
+      }
+    }
+  }
+
+  return {
+    id: typeof obj.id === "string" ? obj.id : crypto.randomUUID(),
+
+    paths: Array.isArray(obj.paths)
+      ? obj.paths.filter((p): p is string => typeof p === "string")
+      : ["/home/aktaion/Pictures"],
+
+    used: Array.isArray(obj.used)
+      ? obj.used.filter((p): p is string => typeof p === "string")
+      : [],
+
+    columns:
+      Number.isInteger(obj.columns) && (obj.columns as number) > 0
+        ? obj.columns as number
+        : 3
+  };
 }

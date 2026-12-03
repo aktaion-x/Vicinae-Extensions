@@ -1,22 +1,20 @@
-import { Action, ActionPanel, useNavigation, Form, showToast, Toast, getPreferenceValues } from "@vicinae/api";
-import ListNotes from "./list-notes";
+import { Action, ActionPanel, useNavigation, Form, showToast, Toast, launchCommand, LaunchType } from "@vicinae/api";
 import { writeNote } from "./write-note";
 
 export default function CreateNote() {
 	const { push } = useNavigation();
-	const submitHandler = async ({ note, title }: any) => {
+	const submitHandler = async ({ note }: any) => {
 		try {
 			if (!note) {
 				await showToast({ title: 'Note is empty', style: Toast.Style.Failure })
 				return;
 			}
-			await writeNote(title, note);
-			await showToast({ title: 'Note is saved', style: Toast.Style.Success })
-			push(<ListNotes />);
+			await writeNote(note);
+			await showToast({ title: 'Note have been created', style: Toast.Style.Success })
+			await launchCommand({ name: 'list-notes', type: LaunchType.UserInitiated })
 		} catch (error) {
-			console.error('error:', error)
+			showToast({ title: 'Error', message: String(error), style: Toast.Style.Failure })
 		}
-		console.log('form has been submited');
 	}
 	return (
 		<Form
@@ -28,11 +26,6 @@ export default function CreateNote() {
 				</ActionPanel>
 			}
 		>
-			<Form.TextField
-				id="title"
-				title="Title"
-				placeholder="Note Title..."
-			/>
 			<Form.TextArea
 				id="note"
 				title="Note"
