@@ -7,24 +7,28 @@ import {
 	LocalStorage,
 	Alert,
 	confirmAlert,
-	Image,
-	showToast
+	showToast,
+	useNavigation,
+	showHUD
 } from "@vicinae/api";
 import { readFile } from 'node:fs/promises'
 import { useEffect, useState } from "react";
 import { readZshHistory, searchCommands, timeAgo } from "./utils";
+import AddComment from "./add-comment";
 
 
-export default function SimpleList() {
+export default function Search() {
 	const [originalCommands, setOriginalCommands] = useState<ZshHistoryEntry[]>([]);
 	const [favoriteCommands, setFavoriteCommands] = useState<ZshHistoryEntry[]>([])
 	const [displayedCommands, setDisplayedCommands] = useState<ZshHistoryEntry[]>([]);
+	const [search, setSearch] = useState<string>("");
 	const [isLoading, setIsLoading] = useState(true);
 	const [isShowingDetails, setIsShowingDetails] = useState(false);
 	const [isExtended, setIsExtended] = useState(false);
 	const [isShowingTime, setIsShowingTime] = useState(false);
 	const [filter, setFilter] = useState<string>("all");
 	const [refresh, setRefresh] = useState(false);
+	const { push } = useNavigation()
 
 	useEffect(() => {
 
@@ -70,7 +74,7 @@ export default function SimpleList() {
 			await LocalStorage.setItem('favorite', JSON.stringify(favoriteCommands.filter(c => c.raw !== originalCommand.raw)));
 			showToast({ title: 'Removed', message: 'Command removed from favorite' })
 		}
-		setRefresh(self => !self)
+		// setRefresh(self => !self)
 	}
 
 
@@ -81,9 +85,11 @@ export default function SimpleList() {
 				setIsLoading(true);
 				const commands = searchCommands(value, filter === 'favorite' ? favoriteCommands : originalCommands);
 				setDisplayedCommands(commands);
+				setSearch(value);
 				setIsLoading(false);
 			}}
 			searchBarPlaceholder="Search commands..."
+			searchText={search}
 			navigationTitle={`Search ${displayedCommands.length} entries`}
 			searchBarAccessory={
 				<List.Dropdown tooltip="Select Category" value={filter} onChange={setFilter}>
@@ -97,21 +103,45 @@ export default function SimpleList() {
 				{displayedCommands.map((c) => (
 					<List.Item
 						key={c.id}
-						detail={<List.Item.Detail markdown={`<font face="JetBrainsMono Nerd Font">${c.command}</font>`} />}
+						detail={
+							<List.Item.Detail
+								markdown={makeMD(c.raw, c.comment)}
+								metadata={
+									<List.Item.Detail.Metadata>
+										<List.Item.Detail.Metadata.Label
+											title="Last use"
+											text={`${c.timestamp} used`}
+										/>
+										<List.Item.Detail.Metadata.Label
+											title="Used"
+											text={`${c.use} use(s)`}
+										/>
+										<List.Item.Detail.Metadata.Label
+											title="Execution duration"
+											text={`${c.duration} duration`}
+										/>
+									</List.Item.Detail.Metadata>
+								}
+							/>
+						}
 						accessories={[
-							{ tag: c.command.includes('\n') ? { value: 'Multiline', color: Color.Magenta } : undefined }, { tag: isShowingTime ? { value: c.timestamp, color: Color.Green } : undefined }
-						]}
+							{ tag: c.command.includes('\n') && !isShowingDetails ? { value: 'Multiline', color: Color.Magenta } : undefined },
+							{ tag: isShowingTime && !isShowingDetails ? { value: c.timestamp, color: Color.Green } : undefined },
+							{ tag: c.favorite ? { value: 'Favorite', color: Color.Yellow } : undefined }
+						].filter((item) => item.tag !== undefined)}
 						title={`${c.command.split('\n').join('')}`}
-						icon={c.favorite ? { source: Icon.Star, tintColor: Color.Yellow } : undefined}
-						subtitle={`${c.use} use(s)`}
+						subtitle={!isShowingDetails ? `${c.use} use(s)` : undefined}
 						actions={
 							<ActionPanel>
 								<Action.Paste title="Paste command" content={c.raw} />
-								<Action.CopyToClipboard shortcut={{ key: 'c', modifiers: ['ctrl', 'shift'] }} title="Copy to clipboard" content={c.raw} />
-								<Action icon={Icon.Star} shortcut={{ key: 'd', modifiers: ['ctrl'] }} title={`${c.favorite ? 'Remove' : 'Add'} favorite`} onAction={async () => favoriteStorage(c.id, !c.favorite)} />
+								<Action.CopyToClipboard shortcut={{ key: 'c', modifiers: ['ctrl', 'shift'] }} title="Copy to clipboard" content={c.raw} onCopy={async () => showHUD('Command copied to clipboard')} />
+								<Action icon={{ source: Icon.Star, tintColor: !c.favorite ? Color.Yellow : undefined }} shortcut={{ key: 'd', modifiers: ['ctrl'] }} title={`${c.favorite ? 'Remove' : 'Add'} favorite`} onAction={async () => favoriteStorage(c.id, !c.favorite)} />
+								{c.favorite && <Action icon={Icon.Stars} shortcut={{ key: 'd', modifiers: ['ctrl', 'shift'] }} title={`Add comment`} onAction={() => (push(<AddComment command={c} />))} />}
 								<Action icon={Icon.Clock} shortcut={{ key: 't', modifiers: ['ctrl'] }} title={`${isShowingTime ? 'Hide' : 'Show'} Time`} onAction={() => setIsShowingTime((self) => !self)} />
+								<Action icon={Icon.ArrowRightCircleFilled} shortcut={{ key: 'tab', modifiers: ['ctrl'] }} title={`Auto complete`} onAction={() => setSearch(c.raw + ' ')} />
 								<Action icon={Icon.Markdown} shortcut={{ key: 'e', modifiers: ['ctrl'] }} title={`${isShowingDetails ? 'Hide' : 'Show'} Details`} onAction={() => setIsShowingDetails((self) => !self)} />
 								<Action icon={Icon.Terminal} shortcut={{ key: 'f', modifiers: ['ctrl'] }} title={`${isExtended ? 'Hide' : 'Show'} Extended commands`} onAction={() => setIsExtended((self) => !self)} />
+								<Action icon={Icon.RotateClockwise} shortcut={{ key: 'r', modifiers: ['ctrl'] }} title={`Refresh list`} onAction={() => setRefresh((self) => !self)} />
 								<Action icon={Icon.Trash} shortcut={{ key: 'delete', modifiers: ['ctrl', 'shift'] }} title={`Clear favorite`} style="destructive" onAction={async () => {
 									const confirmed = await confirmAlert({
 										title: "Delete?",
@@ -135,3 +165,8 @@ export default function SimpleList() {
 	);
 }
 
+
+function makeMD(command: string, comment?: string) {
+	const md = `\`\`\`\n${command}\n\`\`\``
+	return `<font face="JetBrainsMono Nerd Font" color="#ddd">${comment ? '// ' + comment : ''}</font> \n` + md;
+}

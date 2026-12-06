@@ -17,7 +17,10 @@ export default async function RandomWallpaper() {
 		// const history = await getHistory(String(collectionId));
 		const { wallpaper, used } = await getRandomWallpaper(storage.paths, storage.used);
 		await setWallpaper(wallpaper, preferences);
+		console.log(storage);
+
 		storage.used = used;
+		storage.currentWallpaper = wallpaper;
 		await LocalStorage.setItem('storage', JSON.stringify(storage));
 		await showToast({ title: 'Success', message: `image ${wallpaper} have been set as a wallpaper`, style: Toast.Style.Success })
 		await showHUD(`<font>Wallpaper Changed</font>`, { clearRootSearch: false })

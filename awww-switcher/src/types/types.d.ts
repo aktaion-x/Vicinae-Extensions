@@ -26,5 +26,6 @@ interface WallpaperStorage {
   paths: string[];
   used: string[];
   columns: number;
+  currentWallpaper: string;
 }
 

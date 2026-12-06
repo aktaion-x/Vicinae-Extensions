@@ -35,6 +35,33 @@ export async function getRandomWallpaper(paths: string[], used: string[]) {
   return { wallpaper: randomImage, used }
 }
 
+export async function getPreviousWallpaper(paths: string[], used: string[]) {
+
+  const images = await getAllWallpapers(paths);
+
+  if (images.length === 0) {
+    throw new Error("No wallpapers found!");
+  }
+
+  // Pick random image
+  let randomImage = images[Math.floor(Math.random() * images.length)];
+
+  if (used.length === images.length) {
+    used = [used[used.length - 1]];
+  }
+
+  while (true) {
+    if (used.includes(randomImage)) {
+      randomImage = images[Math.floor(Math.random() * images.length)];
+    } else {
+      used.push(randomImage);
+      break;
+    }
+  }
+
+  return { wallpaper: randomImage, used }
+}
+
 export async function setWallpaper(image: string, options: WallpaperOptions = {}) {
   const {
     transition = "random",
@@ -100,7 +127,8 @@ export function createStorage(paths: string[], columns?: number): WallpaperStora
     paths: paths,
     id: crypto.randomUUID(),
     columns: columns || 3,
-    used: []
+    used: [],
+    currentWallpaper: ''
   }
 }
 
@@ -124,7 +152,8 @@ export function validateStorage(data: unknown): WallpaperStorage {
         paths: ["/home/aktaion/Pictures"],
         id: crypto.randomUUID(),
         columns: 3,
-        used: []
+        used: [],
+        currentWallpaper: ''
       }
     }
   }
@@ -143,6 +172,7 @@ export function validateStorage(data: unknown): WallpaperStorage {
     columns:
       Number.isInteger(obj.columns) && (obj.columns as number) > 0
         ? obj.columns as number
-        : 3
+        : 3,
+    currentWallpaper: String(obj.currentWallpaper)
   };
 }

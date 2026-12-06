@@ -24,7 +24,8 @@ export function readZshHistory(content: string, favoriteCommands: ZshHistoryEntr
       command: raw,
       raw,
       use: (existing?.use ?? 0) + 1,
-      favorite: favoriteCommands.some((fav) => fav.command === raw)
+      favorite: favoriteCommands.some((fav) => fav.command === raw),
+      comment: favoriteCommands.find((fav) => fav.command === raw)?.comment
     });
   });
 
@@ -79,10 +80,11 @@ export function searchCommands(search: string, commands: ZshHistoryEntry[]) {
 
   const filteredCommands = commands
     .filter(entry => {
-      const command = entry.command.toLowerCase();
+      const command = entry.raw.toLowerCase();
+      const comment = entry.comment?.toLowerCase();
 
       // Every search term must exist in the command
-      return searchTerms.every(term => command.includes(term));
+      return searchTerms.every(term => command.includes(term) || comment?.includes(term));
     })
     .map(entry => ({
       ...entry,

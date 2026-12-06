@@ -17,6 +17,12 @@
             "mode": "no-view"
         },
         {
+            "name": "previous-wallpaper",
+            "title": "Previous Wallpaper",
+            "description": "Switch to previous wallpapers",
+            "mode": "no-view"
+        },
+        {
             "name": "wallpaper-grid",
             "title": "Wallpaper Grid",
             "description": "View wallpapers as a grid",
