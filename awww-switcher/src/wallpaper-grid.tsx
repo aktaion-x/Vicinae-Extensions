@@ -1,8 +1,11 @@
 import {
   Action,
   ActionPanel,
+  Color,
   getPreferenceValues,
   Grid,
+  Icon,
+  Image,
   List,
   LocalStorage,
   showToast,
@@ -14,28 +17,35 @@ import { setWallpaper, getAllWallpapers, validateStorage } from "./utils/wallpap
 import WallpaperForm from "./wallpaper-form";
 
 export default function WallpaperGrid() {
-  const [dirs, setDirs] = useState<string[]>()
+  const [dirs, setDirs] = useState<string>()
   const preferences = getPreferenceValues()
-  const { push } = useNavigation();
   const [gridColumns, setGridColumns] = useState('3')
   const [wallpapers, setWallpapers] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState(true);
+  const [filter, setFilter] = useState('')
+  const [favorites, setFavorites] = useState<string[]>([])
+  const [refresh, setRefresh] = useState(false)
+  const { push } = useNavigation();
+
   useEffect(() => {
     (async () => {
       try {
         const data: string | undefined = await LocalStorage.getItem('storage');
         const storage = validateStorage(data);
-        setDirs(storage.paths);
+        setFilter(storage.filter)
+        setDirs(storage.filter === 'favorite' ? 'Favorites' : storage.paths.join(' & '));
+        setFavorites(storage.favorites);
         setGridColumns(String(storage.columns));
-        const wallpaper = await getAllWallpapers(storage.paths);
+        const wallpaper = storage.filter === 'all' ? await getAllWallpapers(storage.paths) : storage.favorites;
         setWallpapers(wallpaper);
       } catch (error) {
+        showToast({ title: 'Failure', message: `error: ${error}`, style: Toast.Style.Failure })
         console.error(error)
       } finally {
         setIsLoading(false);
       }
     })()
-  }, [])
+  }, [refresh])
   return (
     <Grid
       columns={Number(gridColumns)}
@@ -43,25 +53,23 @@ export default function WallpaperGrid() {
       fit={Grid.Fit.Fill}
       aspectRatio="16/9"
       isLoading={isLoading}
-      // searchBarAccessory={
-      //   <List.Dropdown
-      //     tooltip="Grid"
-      //     value={gridColumns}
-      //     onChange={async (value) => {
-      //       const data: string | undefined = await LocalStorage.getItem('storage');
-      //       const storage = validateStorage(data);
-      //       storage.columns = Number(value)
-      //       await LocalStorage.setItem('storage', JSON.stringify(storage));
-      //       setGridColumns(value);
-      //     }}
-      //   >
-      //     <List.Dropdown.Item title="Grid columns 3" value="3" />
-      //     <List.Dropdown.Item title="Grid columns 4" value="4" />
-      //     <List.Dropdown.Item title="Grid columns 5" value="5" />
-      //     <List.Dropdown.Item title="Grid columns 6" value="6" />
-      //     <List.Dropdown.Item title="Grid columns 7" value="7" />
-      //   </List.Dropdown>
-      // }
+      searchBarAccessory={
+        <List.Dropdown
+          tooltip="Filter"
+          value={filter}
+          onChange={async (value) => {
+            const data: string | undefined = await LocalStorage.getItem('storage');
+            const storage = validateStorage(data);
+            storage.filter = value;
+            await LocalStorage.setItem('storage', JSON.stringify(storage));
+            setFilter(value);
+            setRefresh(val => !val);
+          }}
+        >
+          <List.Dropdown.Item title="All" value="all" />
+          <List.Dropdown.Item title="Favorites" value="favorites" />
+        </List.Dropdown>
+      }
       actions={
         <ActionPanel>
           <Action title="set a new wallpaper path" onAction={() => push(<WallpaperForm />)} />
@@ -69,41 +77,80 @@ export default function WallpaperGrid() {
       }
     >
       <Grid.Section title={`Directory: ${dirs}`}>
-        {wallpapers.map(wallpaper => {
+        {wallpapers.map((wallpaper, i) => {
+          const isFavorite = favorites.includes(wallpaper);
+
           return (
-            <Grid.Item content={wallpaper} key={wallpaper} actions={
-              <ActionPanel>
-                <Action title="set as a wallpaper" onAction={async () => {
-                  try {
-                    await setWallpaper(wallpaper, preferences)
-                    showToast({ title: 'Success', message: `image ${wallpaper} have been set as a wallpaper`, style: Toast.Style.Success })
-                  } catch (error) {
-                    showToast({ title: 'Failure', message: `error: ${error}`, style: Toast.Style.Failure })
-                  }
-                }} />
-                <Action shortcut={{ key: 'o', modifiers: ['ctrl'] }} title="set a new wallpaper path" onAction={() => push(<WallpaperForm />)} />
-                <Action shortcut={{ key: '+', modifiers: ['ctrl'] }} title="Zoom in grid columns" onAction={async () => {
-                  const currentColumns = Number(gridColumns) - 1 !== 0 ? Number(gridColumns) - 1 : Number(gridColumns);
-                  if (currentColumns !== Number(gridColumns)) {
-                    const data: string | undefined = await LocalStorage.getItem('storage');
-                    const storage = validateStorage(data);
-                    storage.columns = Number(currentColumns)
-                    await LocalStorage.setItem('storage', JSON.stringify(storage));
-                    setGridColumns(String(currentColumns));
-                  }
-                }} />
-                <Action shortcut={{ key: '-', modifiers: ['ctrl'] }} title="Zoom out grid columns" onAction={async () => {
-                  const currentColumns = Number(gridColumns) + 1 !== 11 ? Number(gridColumns) + 1 : Number(gridColumns);
-                  if (currentColumns !== Number(gridColumns)) {
-                    const data: string | undefined = await LocalStorage.getItem('storage');
-                    const storage = validateStorage(data);
-                    storage.columns = Number(currentColumns)
-                    await LocalStorage.setItem('storage', JSON.stringify(storage));
-                    setGridColumns(String(currentColumns));
-                  }
-                }} />
-              </ActionPanel>
-            } />
+            <Grid.Item
+              content={{ value: wallpaper }}
+              subtitle={isFavorite ? `<font color="#FFFF00">Image - ${String(i + 1)}</font>` : `<font color="#aaa">Image - ${String(i + 1)}</font>`} key={wallpaper} actions={
+                <ActionPanel>
+                  <Action title="set as a wallpaper" onAction={async () => {
+                    try {
+                      await setWallpaper(wallpaper, preferences)
+                      showToast({ title: 'Success', message: `image ${wallpaper} have been set as a wallpaper`, style: Toast.Style.Success })
+                    } catch (error) {
+                      showToast({ title: 'Failure', message: `error: ${error}`, style: Toast.Style.Failure })
+                    }
+                  }} />
+                  <Action shortcut={{ key: 'o', modifiers: ['ctrl'] }} title="Set a new wallpaper path" onAction={() => push(<WallpaperForm />)} />
+                  <Action shortcut={{ key: 'd', modifiers: ['ctrl'] }} title={`${!isFavorite ? 'Add to' : 'Remove from'} favorites`} onAction={async () => {
+                    try {
+                      const data: string | undefined = await LocalStorage.getItem('storage');
+                      const storage = validateStorage(data);
+                      const index = storage.favorites.indexOf(wallpaper);
+                      if (index !== -1) {
+                        storage.favorites.splice(index, 1);
+                      } else {
+                        storage.favorites.push(wallpaper);
+                      }
+                      await LocalStorage.setItem('storage', JSON.stringify(storage));
+                      setRefresh(val => !val);
+                      showToast({ title: 'Success', message: `Image was ${!isFavorite ? 'added to' : 'removed from'} favorites`, style: Toast.Style.Success })
+                    } catch (error) {
+                      showToast({ title: 'Failure', message: `error: ${error}`, style: Toast.Style.Failure })
+                    }
+                  }} />
+                  <Action shortcut={{ key: 'w', modifiers: ['ctrl'] }} title={`Add current wallpaper to favorites`} onAction={async () => {
+                    try {
+                      const data: string | undefined = await LocalStorage.getItem('storage');
+                      const storage = validateStorage(data);
+                      const wallpaper = storage.currentWallpaper;
+                      const index = storage.favorites.indexOf(wallpaper);
+                      if (index !== -1) {
+                        storage.favorites.splice(index, 1);
+                      } else {
+                        storage.favorites.push(wallpaper);
+                      }
+                      await LocalStorage.setItem('storage', JSON.stringify(storage));
+                      setRefresh(val => !val);
+                      showToast({ title: 'Success', message: `Image was ${!isFavorite ? 'added to' : 'removed from'} favorites`, style: Toast.Style.Success })
+                    } catch (error) {
+                      showToast({ title: 'Failure', message: `error: ${error}`, style: Toast.Style.Failure })
+                    }
+                  }} />
+                  <Action shortcut={{ key: '+', modifiers: ['ctrl'] }} title="Zoom in grid columns" onAction={async () => {
+                    const currentColumns = Number(gridColumns) - 1 !== 0 ? Number(gridColumns) - 1 : Number(gridColumns);
+                    if (currentColumns !== Number(gridColumns)) {
+                      const data: string | undefined = await LocalStorage.getItem('storage');
+                      const storage = validateStorage(data);
+                      storage.columns = Number(currentColumns)
+                      await LocalStorage.setItem('storage', JSON.stringify(storage));
+                      setGridColumns(String(currentColumns));
+                    }
+                  }} />
+                  <Action shortcut={{ key: '-', modifiers: ['ctrl'] }} title="Zoom out grid columns" onAction={async () => {
+                    const currentColumns = Number(gridColumns) + 1 !== 11 ? Number(gridColumns) + 1 : Number(gridColumns);
+                    if (currentColumns !== Number(gridColumns)) {
+                      const data: string | undefined = await LocalStorage.getItem('storage');
+                      const storage = validateStorage(data);
+                      storage.columns = Number(currentColumns)
+                      await LocalStorage.setItem('storage', JSON.stringify(storage));
+                      setGridColumns(String(currentColumns));
+                    }
+                  }} />
+                </ActionPanel>
+              } />
           )
         })}
       </Grid.Section>

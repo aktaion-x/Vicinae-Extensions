@@ -128,7 +128,9 @@ export function createStorage(paths: string[], columns?: number): WallpaperStora
     id: crypto.randomUUID(),
     columns: columns || 3,
     used: [],
-    currentWallpaper: ''
+    currentWallpaper: '',
+    favorites: [],
+    filter: 'all'
   }
 }
 
@@ -153,7 +155,9 @@ export function validateStorage(data: unknown): WallpaperStorage {
         id: crypto.randomUUID(),
         columns: 3,
         used: [],
-        currentWallpaper: ''
+        currentWallpaper: '',
+        favorites: [],
+        filter: 'all'
       }
     }
   }
@@ -173,6 +177,10 @@ export function validateStorage(data: unknown): WallpaperStorage {
       Number.isInteger(obj.columns) && (obj.columns as number) > 0
         ? obj.columns as number
         : 3,
-    currentWallpaper: String(obj.currentWallpaper)
+    currentWallpaper: String(obj.currentWallpaper),
+    favorites: Array.isArray(obj.favorites)
+      ? obj.favorites.filter((p): p is string => typeof p === "string")
+      : [""],
+    filter: String(obj.filter)
   };
 }

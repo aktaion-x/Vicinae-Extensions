@@ -17,7 +17,6 @@ export default async function RandomWallpaper() {
 		// const history = await getHistory(String(collectionId));
 		const { wallpaper, used } = await getRandomWallpaper(storage.paths, storage.used);
 		await setWallpaper(wallpaper, preferences);
-		console.log(storage);
 
 		storage.used = used;
 		storage.currentWallpaper = wallpaper;

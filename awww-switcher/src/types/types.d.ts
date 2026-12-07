@@ -27,5 +27,7 @@ interface WallpaperStorage {
   used: string[];
   columns: number;
   currentWallpaper: string;
+  favorites: string[];
+  filter: string;
 }
 

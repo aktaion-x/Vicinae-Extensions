@@ -5,7 +5,7 @@ import {
   showHUD,
   getPreferenceValues,
 } from "@vicinae/api";
-import { getRandomWallpaper, setWallpaper, validateStorage } from "./utils/wallpaper";
+import { setWallpaper, validateStorage } from "./utils/wallpaper";
 
 export default async function RandomWallpaper() {
   const data: string | undefined = await LocalStorage.getItem('storage');
