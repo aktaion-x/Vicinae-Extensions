@@ -52,7 +52,7 @@ export default function Search() {
 		} else {
 			setDisplayedCommands(isExtended ? originalCommands : originalCommands.slice(0, 200));
 		}
-
+		// searchCommands(search, displayedCommands);
 		setIsLoading(false);
 
 	}, [originalCommands, isExtended, filter, refresh])
@@ -74,6 +74,7 @@ export default function Search() {
 			await LocalStorage.setItem('favorite', JSON.stringify(favoriteCommands.filter(c => c.raw !== originalCommand.raw)));
 			showToast({ title: 'Removed', message: 'Command removed from favorite' })
 		}
+
 		// setRefresh(self => !self)
 	}
 
@@ -131,6 +132,7 @@ export default function Search() {
 						].filter((item) => item.tag !== undefined)}
 						title={`${c.command.split('\n').join('')}`}
 						subtitle={!isShowingDetails ? `${c.use} use(s)` : undefined}
+						icon={!isShowingDetails ? Icon.Terminal : undefined}
 						actions={
 							<ActionPanel>
 								<Action.Paste title="Paste command" content={c.raw} />
@@ -140,7 +142,7 @@ export default function Search() {
 								<Action icon={Icon.Clock} shortcut={{ key: 't', modifiers: ['ctrl'] }} title={`${isShowingTime ? 'Hide' : 'Show'} Time`} onAction={() => setIsShowingTime((self) => !self)} />
 								<Action icon={Icon.ArrowRightCircleFilled} shortcut={{ key: 'tab', modifiers: ['ctrl'] }} title={`Auto complete`} onAction={() => setSearch(c.raw + ' ')} />
 								<Action icon={Icon.Markdown} shortcut={{ key: 'e', modifiers: ['ctrl'] }} title={`${isShowingDetails ? 'Hide' : 'Show'} Details`} onAction={() => setIsShowingDetails((self) => !self)} />
-								<Action icon={Icon.Terminal} shortcut={{ key: 'f', modifiers: ['ctrl'] }} title={`${isExtended ? 'Hide' : 'Show'} Extended commands`} onAction={() => setIsExtended((self) => !self)} />
+								<Action icon={Icon.ArrowRightCircleFilled} shortcut={{ key: 'f', modifiers: ['ctrl'] }} title={`${isExtended ? 'Hide' : 'Show'} Extended commands`} onAction={() => setIsExtended((self) => !self)} />
 								<Action icon={Icon.RotateClockwise} shortcut={{ key: 'r', modifiers: ['ctrl'] }} title={`Refresh list`} onAction={() => setRefresh((self) => !self)} />
 								<Action icon={Icon.Trash} shortcut={{ key: 'delete', modifiers: ['ctrl', 'shift'] }} title={`Clear favorite`} style="destructive" onAction={async () => {
 									const confirmed = await confirmAlert({

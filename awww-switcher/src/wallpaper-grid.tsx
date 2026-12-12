@@ -25,6 +25,7 @@ export default function WallpaperGrid() {
   const [filter, setFilter] = useState('')
   const [favorites, setFavorites] = useState<string[]>([])
   const [refresh, setRefresh] = useState(false)
+  const [currentWallpaper, setCurrentWallpaper] = useState('');
   const { push } = useNavigation();
 
   useEffect(() => {
@@ -36,6 +37,7 @@ export default function WallpaperGrid() {
         setDirs(storage.filter === 'favorite' ? 'Favorites' : storage.paths.join(' & '));
         setFavorites(storage.favorites);
         setGridColumns(String(storage.columns));
+        setCurrentWallpaper(storage.currentWallpaper)
         const wallpaper = storage.filter === 'all' ? await getAllWallpapers(storage.paths) : storage.favorites;
         setWallpapers(wallpaper);
       } catch (error) {
@@ -129,6 +131,7 @@ export default function WallpaperGrid() {
                       showToast({ title: 'Failure', message: `error: ${error}`, style: Toast.Style.Failure })
                     }
                   }} />
+                  <Action.CopyToClipboard shortcut={{ key: 'c', modifiers: ['ctrl'] }} title="Copy image path" content={wallpaper} />
                   <Action shortcut={{ key: '+', modifiers: ['ctrl'] }} title="Zoom in grid columns" onAction={async () => {
                     const currentColumns = Number(gridColumns) - 1 !== 0 ? Number(gridColumns) - 1 : Number(gridColumns);
                     if (currentColumns !== Number(gridColumns)) {

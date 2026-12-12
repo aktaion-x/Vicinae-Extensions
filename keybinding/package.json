@@ -15,6 +15,12 @@
       "title": "Hyprland",
       "description": "Show hyprland keybindings",
       "mode": "view"
+    },
+    {
+      "name": "vicinae",
+      "title": "Vicinae",
+      "description": "Show vicinae keybindings",
+      "mode": "view"
     }
   ],
   "preferences": [],

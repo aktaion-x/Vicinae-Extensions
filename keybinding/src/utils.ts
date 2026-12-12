@@ -1,41 +1,10 @@
 import { exec } from "node:child_process";
 import { promisify } from "node:util";
 import { readFileSync, existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 
 const execAsync = promisify(exec);
 const HEADER_PATH = "/usr/include/linux/input-event-codes.h";
-
-function loadEvdevKeycodes(): Record<number, string> {
-  const keycodes: Record<number, string> = {};
-
-  if (!existsSync(HEADER_PATH)) {
-    console.warn(`Linux input headers not found at ${HEADER_PATH}`);
-    return keycodes;
-  }
-
-  try {
-    const header = readFileSync(HEADER_PATH, "utf8");
-
-    for (const line of header.split("\n")) {
-      const match = line.match(/^#define\s+KEY_([A-Z0-9_]+)\s+(\d+)/);
-      if (match) {
-        const [, name, code] = match;
-        keycodes[Number(code)] = name;
-      }
-    }
-  } catch (err) {
-    console.warn(`Failed to read ${HEADER_PATH}:`, err);
-  }
-
-  return keycodes;
-}
-
-const XKB_EVDEV_OFFSET = 8;
-function keycodeToKey(keycode: number): string {
-  const keycodes = loadEvdevKeycodes();
-  const evdevCode = keycode - XKB_EVDEV_OFFSET;
-  return keycodes[evdevCode] || `code:${keycode}`;
-}
 
 export type HyprBind = {
   key: string;
@@ -69,6 +38,39 @@ interface HyprctlBind {
   dispatcher: string;
   arg: string;
 }
+
+function loadEvdevKeycodes(): Record<number, string> {
+  const keycodes: Record<number, string> = {};
+
+  if (!existsSync(HEADER_PATH)) {
+    console.warn(`Linux input headers not found at ${HEADER_PATH}`);
+    return keycodes;
+  }
+
+  try {
+    const header = readFileSync(HEADER_PATH, "utf8");
+
+    for (const line of header.split("\n")) {
+      const match = line.match(/^#define\s+KEY_([A-Z0-9_]+)\s+(\d+)/);
+      if (match) {
+        const [, name, code] = match;
+        keycodes[Number(code)] = name;
+      }
+    }
+  } catch (err) {
+    console.warn(`Failed to read ${HEADER_PATH}:`, err);
+  }
+
+  return keycodes;
+}
+
+const XKB_EVDEV_OFFSET = 8;
+function keycodeToKey(keycode: number): string {
+  const keycodes = loadEvdevKeycodes();
+  const evdevCode = keycode - XKB_EVDEV_OFFSET;
+  return keycodes[evdevCode] || `code:${keycode}`;
+}
+
 
 function modmaskToString(modmask: number): string {
   const mods: string[] = [];
@@ -137,5 +139,14 @@ export type VicinaeBind = {
 };
 
 export async function getVicinaeKeybinds() {
+  const data = await readFile('/home/aktaion/.config/vicinae/settings.json', 'utf-8')
+
+  const json = data
+    .replace(/^\s*\/\/.*$/gm, "")
+    .trim();
+
+  const config = JSON.parse(json);
+  console.log({ config });
+
   return []
 }
